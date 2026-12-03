@@ -1,5 +1,5 @@
 //
-// Created by Aleksandr on 11/23/2026.
+// Created by Aleksandr on 12/3/2026.
 //
 
 #ifndef MAIN_TYPES_H
@@ -7,37 +7,36 @@
 #include <array>
 #include <vector>
 
-// Символы, которые могут лежать в клетке ленты.
-// Blank - пустая клетка (на ленте её "нет", но машина её видит как символ).
+// Symbols that can be stored in a tape cell.
+// Blank is the empty cell; it also serves as the separator between variables.
 enum class Symbol { Blank, Zero, One };
 
-// Куда головка двигается после выполнения правила.
+// Where the head moves after a rule is executed.
 enum class Action { Left, Right, Stay };
 
-// Одно правило = одна клетка таблицы переходов.
-// Выбирается по паре (текущее состояние, символ под головкой).
+// One rule = one cell of the transition table.
+// Chosen by the pair (current state, symbol under the head).
 struct Rule {
-    Symbol write; // что записать в клетку под головкой (затирает старый символ)
-    Action move; // куда сдвинуть головку после записи
-    int next; // номер состояния, в которое перейти; -1 = остановить машину
+    Symbol write; // symbol to write into the current cell (overwrites the old one)
+    Action move; // where to move the head after writing
+    int next; // index of the next state; -1 = halt the machine
 };
 
+// Bookkeeping for an open while loop (used only while building the program).
 struct Loop {
-    int start;
-    int target_var;
+    int start; // index of the first state of the loop condition check
+    int target_var; // variable that the loop condition tests
 };
 
-// Одно состояние машины = три правила, по одному на каждый возможный символ.
-// Индекс в массиве равен значению enum: [0] - Blank, [1] - Zero, [2] - One.
-// Так правило для нужного символа достаётся без поиска: rules[(size_t)symbol].
+// One state = three rules, one per possible symbol.
+// The array index equals the enum value: [0] - Blank, [1] - Zero, [2] - One,
+// so the rule for a symbol is found without searching: state[(size_t)symbol].
 using State = std::array<Rule, 3>;
 
-// program - вся программа: program[i] это состояние номер i.
-//           Только читается, поэтому const.
+// The whole program: program[i] is state number i.
 using Program = std::vector<State>;
 
-// tape    - лента. Меняется по ходу работы, поэтому передана по ссылке:
-//           результат остаётся у вызывающего кода.
+// The tape is modified while the machine runs, so it is passed by reference.
 using Tape = std::vector<Symbol>;
 
 #endif //MAIN_TYPES_H

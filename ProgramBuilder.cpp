@@ -1,0 +1,116 @@
+//
+// Created by Aleksandr on 12/3/2026.
+//
+
+#include "ProgramBuilder.h"
+
+ProgramBuilder::ProgramBuilder() {
+    // State 0: skip the leading Blank and stop at the first bit of variable 0.
+    program.emplace_back(
+        State{
+            Rule{Symbol::Blank, Action::Right, 0},
+            Rule{Symbol::Zero, Action::Stay, 1},
+            Rule{Symbol::One, Action::Stay, 1}
+        }
+    );
+}
+
+void ProgramBuilder::scan(Action direction) {
+    int here = program.size(); // index of the state being added
+    program.push_back(State{
+        Rule{Symbol::Blank, direction, here + 1}, // crossed the separator, continue with the next state
+        Rule{Symbol::Zero, direction, here}, // still inside the variable, keep moving
+        Rule{Symbol::One, direction, here}
+    });
+}
+
+
+void ProgramBuilder::go_to(int target_var) {
+    // Each step crosses exactly one variable boundary.
+    while (current_var < target_var) {
+        scan(Action::Right);
+        current_var++;
+    }
+    while (current_var > target_var) {
+        scan(Action::Left);
+        current_var--;
+    }
+}
+
+void ProgramBuilder::plus(int target_var) {
+    go_to(target_var);
+    int here = program.size();
+    // Step 1: go right until the end of the variable, then step back onto the last bit.
+    program.push_back(State{
+        Rule{Symbol::Blank, Action::Left, here + 1}, // found the end, go add 1
+        Rule{Symbol::Zero, Action::Right, here}, // keep going to the last bit
+        Rule{Symbol::One, Action::Right, here}
+    });
+    // Step 2: add 1 starting from the least significant bit.
+    program.push_back(State{
+        Rule{Symbol::Blank, Action::Right, here + 2}, // overflow: went past the first bit, finish (wraps to 0)
+        Rule{Symbol::One, Action::Stay, here + 2}, // read 0 -> write 1 and finish
+        Rule{Symbol::Zero, Action::Left, here + 1} // read 1 -> write 0 and carry to the left
+    });
+}
+
+void ProgramBuilder::minus(int target_var) {
+    go_to(target_var);
+    int here = program.size();
+    // Step 1: go right until the end of the variable, then step back onto the last bit.
+    program.push_back(State{
+        Rule{Symbol::Blank, Action::Left, here + 1}, // found the end, go subtract 1
+        Rule{Symbol::Zero, Action::Right, here}, // keep going to the last bit
+        Rule{Symbol::One, Action::Right, here}
+    });
+    // Step 2: subtract 1 starting from the least significant bit.
+    program.push_back(State{
+        Rule{Symbol::Blank, Action::Right, here + 2}, // underflow: went past the first bit, finish (wraps to all ones)
+        Rule{Symbol::One, Action::Left, here + 1}, // read 0 -> write 1 and borrow from the left
+        Rule{Symbol::Zero, Action::Stay, here + 2} // read 1 -> write 0 and finish
+    });
+}
+
+void ProgramBuilder::while_start(int target_var) {
+    go_to(target_var); // runs only once, before the loop starts
+    int here = program.size();
+    // Go left to the first bit of the variable.
+    program.push_back(State{
+        Rule{Symbol::Blank, Action::Right, here + 1}, // reached the left separator, step onto the first bit
+        Rule{Symbol::Zero, Action::Left, here},
+        Rule{Symbol::One, Action::Left, here}
+    });
+    // Look for a 1 from left to right.
+    program.push_back(State{
+        Rule{Symbol::Blank, Action::Left, -1}, // no ones found -> variable is 0, exit (address patched in while_end)
+        Rule{Symbol::Zero, Action::Right, here + 1}, // zero -> look at the next bit
+        Rule{Symbol::One, Action::Stay, here + 2} // found a 1 -> variable != 0, enter the loop body
+    });
+    loops.push_back({here, target_var});
+}
+
+void ProgramBuilder::while_end() {
+    Loop loop = loops.back();
+    loops.pop_back();
+    // Runs at the end of every iteration, so the head is back in the tested variable
+    // before jumping to the condition check.
+    go_to(loop.target_var);
+    // Unconditional jump back to the start of the loop.
+    program.push_back(State{
+        Rule{Symbol::Blank, Action::Stay, loop.start},
+        Rule{Symbol::Zero, Action::Stay, loop.start},
+        Rule{Symbol::One, Action::Stay, loop.start}
+    });
+    // Patch the loop exit: it leads to the first state after the loop.
+    program[loop.start + 1][static_cast<size_t>(Symbol::Blank)].next = program.size();
+}
+
+Program ProgramBuilder::build() {
+    // Final state: halts the machine whatever is under the head.
+    program.push_back(State{
+        Rule{Symbol::Blank, Action::Stay, -1},
+        Rule{Symbol::Zero, Action::Stay, -1},
+        Rule{Symbol::One, Action::Stay, -1}
+    });
+    return program;
+}

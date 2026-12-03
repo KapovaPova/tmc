@@ -1,17 +1,16 @@
 //
-// Created by Aleksandr on 11/27/2026.
+// Created by Aleksandr on 12/3/2026.
 //
 
 #include "encode.h"
 
-Tape encode(const std::vector<unsigned> &values, const int &width) {
-    Tape tape = {Symbol::Blank};
-
-    for (const unsigned value: values) {
-        for (int bit_index = width - 1; bit_index >= 0; bit_index--)
-            tape.push_back((value >> bit_index) & 1 ? Symbol::One : Symbol::Zero); // побитовая запись в ленту
-        tape.push_back(Symbol::Blank);
+Tape encode(const std::vector<int> &values, int width) {
+    Tape tape = {Symbol::Blank}; // leading separator
+    for (int value : values) {
+        // Write bits from the most significant to the least significant.
+        for (int bit = width - 1; bit >= 0; bit--)
+            tape.push_back((value >> bit) & 1 ? Symbol::One : Symbol::Zero);
+        tape.push_back(Symbol::Blank); // separator after each variable
     }
-
     return tape;
 }

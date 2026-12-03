@@ -1,5 +1,5 @@
 //
-// Created by Aleksandr on 11/27/2026.
+// Created by Aleksandr on 12/3/2026.
 //
 
 #ifndef MAIN_ENCODE_H
@@ -8,6 +8,8 @@
 
 #include "types.h"
 
-Tape encode(const std::vector<unsigned> &values, const int &width);
+// Writes numbers onto a tape: encode({5, 5}, 4) -> _0101_0101_
+// width = number of bits per variable. Values that do not fit are truncated.
+Tape encode(const std::vector<int> &values, int width);
 
 #endif //MAIN_ENCODE_H

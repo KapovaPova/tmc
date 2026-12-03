@@ -1,48 +1,36 @@
 //
-// Created by Aleksandr on 11/23/2026.
+// Created by Aleksandr on 12/3/2026.
 //
 
 #include "machine.h"
 
-// Выполняет программу над лентой до остановки (next == -1).
-// tape меняется на месте, результат остаётся у вызывающего.
-void run(const std::vector<State> &program, std::vector<Symbol> &tape) {
-    // pos - индекс клетки, над которой сейчас стоит головка.
-    // Начинаем с самой левой клетки.
-    size_t pos = 0;
+void run(const Program &program, Tape &tape) {
+    int pos = 0; // index of the cell under the head, starting at the leftmost cell
+    int state = 0; // index of the current state, starting at state 0
 
-    // state - номер текущего состояния, то есть какую строку
-    // таблицы (program[state]) мы сейчас исполняем.
-    // Начинаем с состояния 0.
-    int state = 0;
-
-    // Крутимся, пока какое-то правило не выставит next = -1 (halt).
+    // Loop until some rule sets next = -1 (halt).
     while (state != -1) {
-        // rule - правило, которое надо выполнить на этом шаге.
-        // Берём его ДО записи в ленту: после записи символ под головкой
-        // уже новый, и мы бы искали не то правило.
-        // Ссылка (&), чтобы не копировать структуру.
-        const Rule &rule = program[state][static_cast<size_t>(tape[pos])];
+        // Pick the rule BEFORE writing: after the write the symbol under the head
+        // is the new one, and we would look up the wrong rule.
+        const Rule &rule = program[state][static_cast<int>(tape[pos])];
 
-        tape[pos] = rule.write; // пишем новый символ поверх старого
-        state = rule.next; // переходим в следующее состояние
+        tape[pos] = rule.write; // overwrite the symbol under the head
+        state = rule.next; // switch to the next state
 
         if (rule.move == Action::Left) {
             if (pos == 0) {
-                // Левее ленты ничего нет - добавляем пустую клетку в начало.
-                // Все старые клетки съезжают вправо на 1, а новая встаёт на
-                // индекс 0, поэтому pos менять не нужно: он уже указывает
-                // на новую клетку.
+                // Nothing to the left: grow the tape by one Blank cell at the front.
+                // The new cell takes index 0, so pos already points at it.
                 tape.insert(tape.begin(), Symbol::Blank);
             } else {
-                --pos; // обычный шаг влево внутри ленты
+                // normal step to the left
+                pos--;
             }
         } else if (rule.move == Action::Right) {
-            ++pos; // шаг вправо
-            // Если ушли за правый край - дописываем пустую клетку в конец,
-            // чтобы под головкой снова была существующая клетка.
+            pos++;
+            // Walked off the right edge: append a Blank cell so the head always has a cell.
             if (pos == tape.size()) tape.push_back(Symbol::Blank);
         }
-        // Action::Stay: pos не трогаем, головка остаётся на месте.
+        // Action::Stay: the head does not move.
     }
 }

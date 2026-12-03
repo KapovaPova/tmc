@@ -1,5 +1,5 @@
 //
-// Created by Aleksandr on 11/27/2026.
+// Created by Aleksandr on 12/3/2026.
 //
 
 #ifndef MAIN_DECODE_H
@@ -8,6 +8,7 @@
 
 #include "types.h"
 
-std::vector<unsigned> decode(const Tape &tape);
+// Reads numbers back from a tape: _1010_0000_ -> {10, 0}
+std::vector<int> decode(const Tape& tape);
 
 #endif //MAIN_DECODE_H

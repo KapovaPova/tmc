@@ -1,41 +1,19 @@
 //
-// Created by Aleksandr on 11/23/2026.
+// Created by Aleksandr on 12/3/2026.
 //
 
 #include "generator.h"
 
-#include "go_to.h"
-#include "minus.h"
-#include "plus.h"
-#include "while_start.h"
-#include "while_end.h"
+#include "ProgramBuilder.h"
 
 Program generator() {
-    int start = 1; // команда, с которой начать и куда писать после
-    int current_var = 0; // индекс текущей переменной
-    Program program; // программа
-    program.emplace_back(
-        State{
-            Rule{Symbol::Blank, Action::Right, 0},
-            Rule{Symbol::Zero, Action::Stay, 1},
-            Rule{Symbol::One, Action::Stay, 1}
-        }
-    ); // ставим указатель на 1 переменную
+    ProgramBuilder builder;
+    int a = 0, b = 1; // variable indices on the tape
 
-    int a = 0, b = 1;
+    builder.while_start(b); // while (b != 0) {
+    builder.minus(b); //     b--;
+    builder.plus(a); //     a++;
+    builder.while_end(); // }
 
-    Loop loop = while_start(program, start, current_var, b); // while (b != 0) {
-    minus(program, start, current_var, b); //     b--;
-    plus(program, start, current_var, a); //     a++;
-    while_end(program, start, current_var, loop); // }
-
-    //конец
-    program.emplace_back(
-        State{
-            Rule{Symbol::Blank, Action::Stay, -1},
-            Rule{Symbol::Zero, Action::Stay, -1},
-            Rule{Symbol::One, Action::Stay, -1}
-        }
-    );
-    return program;
+    return builder.build();
 }
