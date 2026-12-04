@@ -107,6 +107,62 @@ void ProgramBuilder::while_end() {
     program[loop.start + 1][static_cast<size_t>(Symbol::Blank)].next = program.size();
 }
 
+void ProgramBuilder::clear(int target_var) {
+    while_start(target_var);
+    minus(target_var);
+    while_end();
+}
+
+void ProgramBuilder::add(int dest_var, int src_var, int tmp_var) {
+    if (dest_var == src_var || dest_var == tmp_var || src_var == tmp_var)
+        throw std::invalid_argument("add(): dest, src and tmp must be different variables");
+
+    clear(tmp_var); // tmp may hold garbage; make sure it starts at 0
+
+    // Move src into dest and tmp at the same time (src becomes 0).
+    while_start(src_var);
+    minus(src_var);
+    plus(dest_var);
+    plus(tmp_var);
+    while_end();
+
+    // Move tmp back into src (tmp becomes 0 again).
+    while_start(tmp_var);
+    minus(tmp_var);
+    plus(src_var);
+    while_end();
+}
+
+void ProgramBuilder::sub(int dest_var, int src_var, int tmp_var) {
+    if (dest_var == src_var || dest_var == tmp_var || src_var == tmp_var)
+        throw std::invalid_argument("sub(): dest, src and tmp must be different variables");
+
+    clear(tmp_var); // tmp may hold garbage; make sure it starts at 0
+
+    // Move src into dest and tmp at the same time (src becomes 0).
+    while_start(src_var);
+    minus(src_var);
+    minus(dest_var);
+    plus(tmp_var);
+    while_end();
+
+    // Move tmp back into src (tmp becomes 0 again).
+    while_start(tmp_var);
+    minus(tmp_var);
+    plus(src_var);
+    while_end();
+}
+
+void ProgramBuilder::copy(int dest_var, int src_var, int tmp_var) {
+    clear(dest_var);
+    add(dest_var, src_var, tmp_var);
+}
+
+void ProgramBuilder::set(int target_var, int value) {
+    clear(target_var);
+    for (int i = 0; i < value; i++) plus(target_var);
+}
+
 Program ProgramBuilder::build() {
     if (!loops.empty()) throw std::logic_error("build() with unclosed while_start()");
     // Final state: halts the machine whatever is under the head.

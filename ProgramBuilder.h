@@ -37,6 +37,27 @@ public:
     // }
     void while_end();
 
+    // var = 0
+    void clear(int target_var);
+
+    // dest += src (wraps around on overflow). src is unchanged.
+    // tmp must be a separate variable that exists on the tape (encoded in the input);
+    // its old value is discarded, and it is 0 after the call.
+    void add(int dest, int src_var, int tmp_var);
+
+    // dest -= src (wraps around to all ones on underflow). src is unchanged.
+    // tmp must be a separate variable that exists on the tape (encoded in the input);
+    // its old value is discarded, and it is 0 after the call.
+    void sub(int dest, int src_var, int tmp_var);
+
+    // dest = src. src is unchanged.
+    // tmp must be a separate variable that exists on the tape (encoded in the input);
+    // its old value is discarded and it is 0 after the call.
+    void copy(int dest_var, int src_var, int tmp_var);
+
+    // var = value (value is a compile-time constant)
+    void set(int target_var, int value);
+
     // Appends the halt state and returns the finished program.
     Program build();
 };
