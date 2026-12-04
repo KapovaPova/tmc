@@ -9,10 +9,11 @@
 int main() {
     Program program = generator();
 
-    Tape tape = encode({3, 5, 0}, 8); // a = 3, b = 5, tmp = 0, 8 bits each
+    Tape tape = encode({0, 0, 0, 0, 0}, 8); // a, b, tmp, tmp2, c, 8 bits each
 
     run(program, tape);
 
+    // 31 0 0 0 3
     for (int value: decode(tape)) std::cout << value << ' ';
 
     return 0;

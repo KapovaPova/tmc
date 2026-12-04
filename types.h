@@ -26,6 +26,7 @@ struct Rule {
 struct Loop {
     int start; // index of the first state of the loop condition check
     int target_var; // variable that the loop condition tests
+    bool is_if = false;
 };
 
 // One state = three rules, one per possible symbol.

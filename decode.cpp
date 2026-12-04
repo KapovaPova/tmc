@@ -4,7 +4,7 @@
 
 #include "decode.h"
 
-std::vector<int> decode(const Tape& tape) {
+std::vector<int> decode(const Tape &tape) {
     std::vector<int> result;
     int current_number = 0;
     bool in_number = false; // true while we are inside a block of bits

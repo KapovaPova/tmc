@@ -8,16 +8,30 @@
 
 Program generator() {
     ProgramBuilder builder;
-    int a = 0, b = 1, tmp = 2; // variable indices on the tape
+    int a = 0, b = 1, tmp = 2, tmp2 = 3, c = 4; // variable indices on the tape
 
-    builder.while_start(b); // while (b != 0) {
+    builder.set(a, 10); // set:    a = 10
+    builder.set(b, 3); //         b = 3
+    builder.plus(a); // plus:   a = 11
+    builder.minus(a); // minus:  a = 10
+    builder.add(a, b, tmp); // add:    a = 13
+    builder.sub(a, b, tmp); // sub:    a = 10
+    builder.mul(c, a, b, tmp, tmp2); // mul:    c = 30
+    builder.copy(a, c, tmp); // copy:   a = 30
+    builder.clear(c); // clear:  c = 0
+
+    builder.while_start(b); // while (b != 0) {   (b = 3)
     builder.minus(b); //     b--;
-    builder.plus(a); //     a++;
+    builder.plus(c); //     c++;           -> c = 3, b = 0
     builder.while_end(); // }
-    builder.set(b, 10);
-    builder.add(a, b, tmp);
-    builder.set(b, 5);
-    builder.sub(a, b, tmp);
+
+    builder.if_start(c); // if (c != 0) {      (c = 3, runs)
+    builder.plus(a); //     a++;           -> a = 31
+    builder.if_end(); // }
+
+    builder.if_start(b); // if (b != 0) {      (b = 0, skipped)
+    builder.plus(a);
+    builder.if_end(); // }
 
     return builder.build();
 }

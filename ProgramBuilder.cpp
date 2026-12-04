@@ -25,7 +25,6 @@ void ProgramBuilder::scan(Action direction) {
     });
 }
 
-
 void ProgramBuilder::go_to(int target_var) {
     // Each step crosses exactly one variable boundary.
     while (current_var < target_var) {
@@ -92,6 +91,7 @@ void ProgramBuilder::while_start(int target_var) {
 
 void ProgramBuilder::while_end() {
     if (loops.empty()) throw std::logic_error("while_end() without matching while_start()");
+    if (loops.back().is_if) throw std::logic_error("while_end() closes an if block, use if_end()");
     Loop loop = loops.back();
     loops.pop_back();
     // Runs at the end of every iteration, so the head is back in the tested variable
@@ -153,6 +153,18 @@ void ProgramBuilder::sub(int dest_var, int src_var, int tmp_var) {
     while_end();
 }
 
+void ProgramBuilder::mul(int dest_var, int a, int b, int tmp1, int tmp2) {
+    if (dest_var == tmp1 || dest_var == tmp2 || tmp1 == tmp2 ||
+        dest_var == a || dest_var == b || tmp1 == a || tmp1 == b || tmp2 == a || tmp2 == b)
+        throw std::invalid_argument("mul(): dest, tmp1 and tmp2 must be different from each other and from a and b");
+    copy(tmp2, b, tmp1); // tmp2 = counter
+    clear(dest_var);
+    while_start(tmp2);
+    minus(tmp2);
+    add(dest_var, a, tmp1);
+    while_end();
+}
+
 void ProgramBuilder::copy(int dest_var, int src_var, int tmp_var) {
     clear(dest_var);
     add(dest_var, src_var, tmp_var);
@@ -163,8 +175,26 @@ void ProgramBuilder::set(int target_var, int value) {
     for (int i = 0; i < value; i++) plus(target_var);
 }
 
+void ProgramBuilder::if_start(int target_var) {
+    // Same condition check as in while_start, but the body runs only once.
+    while_start(target_var);
+    loops.back().is_if = true;
+}
+
+void ProgramBuilder::if_end() {
+    if (loops.empty()) throw std::logic_error("if_end() without matching if_start()");
+    if (!loops.back().is_if) throw std::logic_error("if_end() closes a while loop, use while_end()");
+    Loop block = loops.back();
+    loops.pop_back();
+    // Both paths (body executed / body skipped) must meet with the head in the tested variable.
+    go_to(block.target_var);
+    // No jump back: the body path just continues with the next state.
+    // Patch the exit of the check: it leads to the first state after the if block.
+    program[block.start + 1][static_cast<size_t>(Symbol::Blank)].next = program.size();
+}
+
 Program ProgramBuilder::build() {
-    if (!loops.empty()) throw std::logic_error("build() with unclosed while_start()");
+    if (!loops.empty()) throw std::logic_error("build() with unclosed while_start() or if_start()");
     // Final state: halts the machine whatever is under the head.
     program.push_back(State{
         Rule{Symbol::Blank, Action::Stay, -1},

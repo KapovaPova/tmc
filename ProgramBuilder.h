@@ -50,6 +50,11 @@ public:
     // its old value is discarded, and it is 0 after the call.
     void sub(int dest, int src_var, int tmp_var);
 
+    // dest = a * b (wraps around on overflow). a and b are unchanged.
+    // dest, tmp1 and tmp2 must be different from each other and from a and b (a == b is allowed).
+    // tmp1, tmp2: variables that exist on the tape; their old values are discarded and both are 0 after the call.
+    void mul(int dest_var, int a, int b, int tmp1, int tmp2);
+
     // dest = src. src is unchanged.
     // tmp must be a separate variable that exists on the tape (encoded in the input);
     // its old value is discarded and it is 0 after the call.
@@ -57,6 +62,12 @@ public:
 
     // var = value (value is a compile-time constant)
     void set(int target_var, int value);
+
+    // if (var != 0) {
+    void if_start(int target_var);
+
+    // }
+    void if_end();
 
     // Appends the halt state and returns the finished program.
     Program build();
