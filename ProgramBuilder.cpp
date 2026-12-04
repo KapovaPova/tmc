@@ -3,6 +3,7 @@
 //
 
 #include "ProgramBuilder.h"
+#include <stdexcept>
 
 ProgramBuilder::ProgramBuilder() {
     // State 0: skip the leading Blank and stop at the first bit of variable 0.
@@ -90,6 +91,7 @@ void ProgramBuilder::while_start(int target_var) {
 }
 
 void ProgramBuilder::while_end() {
+    if (loops.empty()) throw std::logic_error("while_end() without matching while_start()");
     Loop loop = loops.back();
     loops.pop_back();
     // Runs at the end of every iteration, so the head is back in the tested variable
@@ -106,6 +108,7 @@ void ProgramBuilder::while_end() {
 }
 
 Program ProgramBuilder::build() {
+    if (!loops.empty()) throw std::logic_error("build() with unclosed while_start()");
     // Final state: halts the machine whatever is under the head.
     program.push_back(State{
         Rule{Symbol::Blank, Action::Stay, -1},
