@@ -36,6 +36,7 @@ A variable is referred to by its index on the tape, starting at 0.
 | `equal(dest, a, b, tmp1, tmp2, tmp3)`                            | `dest = (a == b)`, 1 or 0                 |
 | `if_else_start(var, flag)` ... `else_start(flag)` ... `if_end()` | if / else on `var != 0`                   |
 | `logical_not(var, tmp)`                                          | `var = !var`, 1 or 0                      |
+| `divide(quot, rem, a, b, tmp1, tmp2, tmp3)`                      | `quot = a / b`, `rem = a % b`             |
 | `build()`                                                        | add the halt state and return the program |
 
 ## Limitations

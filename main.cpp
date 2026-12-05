@@ -9,7 +9,7 @@
 int main() {
     Program program = generator();
 
-    Tape tape = encode({0, 0, 0, 0, 0, 0}, 8); // a, b, tmp, tmp2, c, tmp3, 8 bits each
+    Tape tape = encode({0, 0, 0, 0, 0, 0, 0}, 8); // a, b, tmp, tmp2, c, tmp3, d, 8 bits each
 
     run(program, tape);
 

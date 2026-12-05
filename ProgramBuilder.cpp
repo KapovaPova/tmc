@@ -25,20 +25,20 @@ void ProgramBuilder::scan(Action direction) {
     });
 }
 
-void ProgramBuilder::go_to(int target_var) {
+void ProgramBuilder::go_to(int target) {
     // Each step crosses exactly one variable boundary.
-    while (current_var < target_var) {
+    while (current_var < target) {
         scan(Action::Right);
         current_var++;
     }
-    while (current_var > target_var) {
+    while (current_var > target) {
         scan(Action::Left);
         current_var--;
     }
 }
 
-void ProgramBuilder::plus(int target_var) {
-    go_to(target_var);
+void ProgramBuilder::plus(int target) {
+    go_to(target);
     int here = program.size();
     // Step 1: go right until the end of the variable, then step back onto the last bit.
     program.push_back(State{
@@ -54,8 +54,8 @@ void ProgramBuilder::plus(int target_var) {
     });
 }
 
-void ProgramBuilder::minus(int target_var) {
-    go_to(target_var);
+void ProgramBuilder::minus(int target) {
+    go_to(target);
     int here = program.size();
     // Step 1: go right until the end of the variable, then step back onto the last bit.
     program.push_back(State{
@@ -71,8 +71,8 @@ void ProgramBuilder::minus(int target_var) {
     });
 }
 
-void ProgramBuilder::while_start(int target_var) {
-    go_to(target_var); // runs only once, before the loop starts
+void ProgramBuilder::while_start(int target) {
+    go_to(target); // runs only once, before the loop starts
     int here = program.size();
     // Go left to the first bit of the variable.
     program.push_back(State{
@@ -86,7 +86,7 @@ void ProgramBuilder::while_start(int target_var) {
         Rule{Symbol::Zero, Action::Right, here + 1}, // zero -> look at the next bit
         Rule{Symbol::One, Action::Stay, here + 2} // found a 1 -> variable != 0, enter the loop body
     });
-    loops.push_back({here, target_var});
+    loops.push_back({here, target});
 }
 
 void ProgramBuilder::while_end() {
@@ -107,77 +107,77 @@ void ProgramBuilder::while_end() {
     program[loop.start + 1][static_cast<size_t>(Symbol::Blank)].next = program.size();
 }
 
-void ProgramBuilder::clear(int target_var) {
-    while_start(target_var);
-    minus(target_var);
+void ProgramBuilder::clear(int target) {
+    while_start(target);
+    minus(target);
     while_end();
 }
 
-void ProgramBuilder::add(int dest_var, int src_var, int tmp) {
-    if (dest_var == src_var || dest_var == tmp || src_var == tmp)
+void ProgramBuilder::add(int dest, int src, int tmp) {
+    if (dest == src || dest == tmp || src == tmp)
         throw std::invalid_argument("add(): dest, src and tmp must be different variables");
 
     clear(tmp); // tmp may hold garbage; make sure it starts at 0
 
     // Move src into dest and tmp at the same time (src becomes 0).
-    while_start(src_var);
-    minus(src_var);
-    plus(dest_var);
+    while_start(src);
+    minus(src);
+    plus(dest);
     plus(tmp);
     while_end();
 
     // Move tmp back into src (tmp becomes 0 again).
     while_start(tmp);
     minus(tmp);
-    plus(src_var);
+    plus(src);
     while_end();
 }
 
-void ProgramBuilder::sub(int dest_var, int src_var, int tmp) {
-    if (dest_var == src_var || dest_var == tmp || src_var == tmp)
+void ProgramBuilder::sub(int dest, int src, int tmp) {
+    if (dest == src || dest == tmp || src == tmp)
         throw std::invalid_argument("sub(): dest, src and tmp must be different variables");
 
     clear(tmp); // tmp may hold garbage; make sure it starts at 0
 
     // Move src into dest and tmp at the same time (src becomes 0).
-    while_start(src_var);
-    minus(src_var);
-    minus(dest_var);
+    while_start(src);
+    minus(src);
+    minus(dest);
     plus(tmp);
     while_end();
 
     // Move tmp back into src (tmp becomes 0 again).
     while_start(tmp);
     minus(tmp);
-    plus(src_var);
+    plus(src);
     while_end();
 }
 
-void ProgramBuilder::mul(int dest_var, int a, int b, int tmp1, int tmp2) {
-    if (dest_var == tmp1 || dest_var == tmp2 || tmp1 == tmp2 ||
-        dest_var == a || dest_var == b || tmp1 == a || tmp1 == b || tmp2 == a || tmp2 == b)
+void ProgramBuilder::mul(int dest, int a, int b, int tmp1, int tmp2) {
+    if (dest == tmp1 || dest == tmp2 || tmp1 == tmp2 ||
+        dest == a || dest == b || tmp1 == a || tmp1 == b || tmp2 == a || tmp2 == b)
         throw std::invalid_argument("mul(): dest, tmp1 and tmp2 must be different from each other and from a and b");
     copy(tmp2, b, tmp1); // tmp2 = counter
-    clear(dest_var);
+    clear(dest);
     while_start(tmp2);
     minus(tmp2);
-    add(dest_var, a, tmp1);
+    add(dest, a, tmp1);
     while_end();
 }
 
-void ProgramBuilder::copy(int dest_var, int src_var, int tmp) {
-    clear(dest_var);
-    add(dest_var, src_var, tmp);
+void ProgramBuilder::copy(int dest, int src, int tmp) {
+    clear(dest);
+    add(dest, src, tmp);
 }
 
-void ProgramBuilder::set(int target_var, int value) {
-    clear(target_var);
-    for (int i = 0; i < value; i++) plus(target_var);
+void ProgramBuilder::set(int target, int value) {
+    clear(target);
+    for (int i = 0; i < value; i++) plus(target);
 }
 
-void ProgramBuilder::if_start(int target_var) {
+void ProgramBuilder::if_start(int target) {
     // Same condition check as in while_start, but the body runs only once.
-    while_start(target_var);
+    while_start(target);
     loops.back().is_if = true;
 }
 
@@ -193,60 +193,84 @@ void ProgramBuilder::if_end() {
     program[block.start + 1][static_cast<size_t>(Symbol::Blank)].next = program.size();
 }
 
-void ProgramBuilder::if_else_start(int target_var, int flag_var) {
-    if (target_var == flag_var) throw std::invalid_argument("if_else_start(): flag must be a different variable");
-    set(flag_var, 1);
-    if_start(target_var);
-    clear(flag_var); // the then-branch runs, so skip the else-branch
+void ProgramBuilder::if_else_start(int target, int flag) {
+    if (target == flag) throw std::invalid_argument("if_else_start(): flag must be a different variable");
+    set(flag, 1);
+    if_start(target);
+    clear(flag); // the then-branch runs, so skip the else-branch
 }
 
-void ProgramBuilder::else_start(int flag_var) {
+void ProgramBuilder::else_start(int flag) {
     if_end();
-    if_start(flag_var);
+    if_start(flag);
 }
 
-void ProgramBuilder::greater(int dest_var, int a, int b, int tmp1, int tmp2) {
-    if (dest_var == tmp1 || dest_var == tmp2 || tmp1 == tmp2 ||
-        dest_var == a || dest_var == b || tmp1 == a || tmp1 == b || tmp2 == a || tmp2 == b)
-        throw std::invalid_argument("greater(): dest, tmp1 and tmp2 must be different from each other and from a and b");
-    copy(dest_var, a, tmp1);
+void ProgramBuilder::greater(int dest, int a, int b, int tmp1, int tmp2) {
+    if (dest == tmp1 || dest == tmp2 || tmp1 == tmp2 ||
+        dest == a || dest == b || tmp1 == a || tmp1 == b || tmp2 == a || tmp2 == b)
+        throw std::invalid_argument(
+            "greater(): dest, tmp1 and tmp2 must be different from each other and from a and b");
+    copy(dest, a, tmp1);
     copy(tmp2, b, tmp1);
     while_start(tmp2);
-    if_start(dest_var); // do not go below 0
-    minus(dest_var);
+    if_start(dest); // do not go below 0
+    minus(dest);
     if_end();
     minus(tmp2);
     while_end();
-    if_start(dest_var); // anything left means a > b
-    set(dest_var, 1);
+    if_start(dest); // anything left means a > b
+    set(dest, 1);
     if_end();
 }
 
-void ProgramBuilder::equal(int dest_var, int a, int b, int tmp1, int tmp2, int tmp3) {
-    if (tmp3 == dest_var || tmp3 == a || tmp3 == b || tmp3 == tmp1 || tmp3 == tmp2)
+void ProgramBuilder::equal(int dest, int a, int b, int tmp1, int tmp2, int tmp3) {
+    if (tmp3 == dest || tmp3 == a || tmp3 == b || tmp3 == tmp1 || tmp3 == tmp2)
         throw std::invalid_argument("equal(): tmp3 must be different from all other variables");
-    greater(dest_var, a, b, tmp1, tmp2); // dest = (a > b)
+    greater(dest, a, b, tmp1, tmp2); // dest = (a > b)
     greater(tmp3, b, a, tmp1, tmp2); // tmp3 = (a < b)
     if_start(tmp3);
-    set(dest_var, 1); // dest = (a != b)
+    set(dest, 1); // dest = (a != b)
     clear(tmp3);
     if_end();
     // invert dest
-    if_else_start(dest_var, tmp1);
-    clear(dest_var);
+    if_else_start(dest, tmp1);
+    clear(dest);
     else_start(tmp1);
-    set(dest_var, 1);
+    set(dest, 1);
     if_end();
     clear(tmp1);
 }
 
-void ProgramBuilder::logical_not(int target_var, int tmp) {
-    if_else_start(target_var, tmp);
-    clear(target_var);
+void ProgramBuilder::logical_not(int target, int tmp) {
+    if_else_start(target, tmp);
+    clear(target);
     else_start(tmp);
-    set(target_var, 1);
+    set(target, 1);
     if_end();
     clear(tmp);
+}
+
+void ProgramBuilder::divide(int quot, int rem, int a, int b, int tmp1, int tmp2, int tmp3) {
+    const std::array<int, 5> out = {quot, rem, tmp1, tmp2, tmp3};
+    for (size_t i = 0; i < out.size(); i++) {
+        if (out[i] == a || out[i] == b) throw std::invalid_argument("divide(): a and b must not be reused");
+        for (size_t j = i + 1; j < out.size(); j++)
+            if (out[i] == out[j]) throw std::invalid_argument("divide(): outputs and temporaries must be different");
+    }
+    clear(quot);
+    copy(rem, a, tmp1);
+    clear(tmp2); // the block below may be skipped
+    clear(tmp3);
+    if_start(b); // division by zero: skip, otherwise the loop never ends
+    greater(tmp3, b, rem, tmp1, tmp2);
+    logical_not(tmp3, tmp1); // tmp3 = (rem >= b)
+    while_start(tmp3);
+    sub(rem, b, tmp1);
+    plus(quot);
+    greater(tmp3, b, rem, tmp1, tmp2);
+    logical_not(tmp3, tmp1);
+    while_end();
+    if_end();
 }
 
 Program ProgramBuilder::build() {

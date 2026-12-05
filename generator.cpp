@@ -8,7 +8,7 @@
 
 Program generator() {
     ProgramBuilder builder;
-    int a = 0, b = 1, tmp = 2, tmp2 = 3, c = 4, tmp3 = 5; // variable indices on the tape
+    int a = 0, b = 1, tmp = 2, tmp2 = 3, c = 4, tmp3 = 5, d = 6; // variable indices on the tape
 
     builder.set(a, 10); // set:    a = 10
     builder.set(b, 3); //         b = 3
@@ -55,6 +55,9 @@ Program generator() {
     builder.logical_not(b, tmp); // b = !b          -> b = 1 (was 0)
     builder.greater(c, b, a, tmp, tmp2); // c = (b > a) -> c = 0 (1 > 32)
     builder.logical_not(c, tmp); // c = (a >= b)     -> c = 1
+
+    builder.set(b, 5); //                     b = 5
+    builder.divide(c, d, a, b, tmp, tmp2, tmp3); // 32 / 5 -> c = 6, d = 2
 
     return builder.build();
 }

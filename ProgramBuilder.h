@@ -16,7 +16,7 @@ class ProgramBuilder {
     std::vector<Loop> loops; // stack of currently open while and if blocks
 
     // Emits states that move the head to the given variable.
-    void go_to(int target_var);
+    void go_to(int target);
 
     // Emits one state that moves the head over the current variable
     // and one step into the neighboring one, in the given direction.
@@ -26,45 +26,45 @@ public:
     ProgramBuilder();
 
     // var++ (wraps around to 0 on overflow)
-    void plus(int target_var);
+    void plus(int target);
 
     // var-- (wraps around to all ones on underflow)
-    void minus(int target_var);
+    void minus(int target);
 
     // while (var != 0) {
-    void while_start(int target_var);
+    void while_start(int target);
 
     // }
     void while_end();
 
     // var = 0
-    void clear(int target_var);
+    void clear(int target);
 
     // dest += src (wraps around on overflow). src is unchanged.
     // dest, src and tmp must all be different; tmp must exist on the tape (encoded in the input);
     // its old value is discarded, and it is 0 after the call.
-    void add(int dest, int src_var, int tmp);
+    void add(int dest, int src, int tmp);
 
     // dest -= src (wraps around to all ones on underflow). src is unchanged.
     // dest, src and tmp must all be different; tmp must exist on the tape (encoded in the input);
     // its old value is discarded, and it is 0 after the call.
-    void sub(int dest, int src_var, int tmp);
+    void sub(int dest, int src, int tmp);
 
     // dest = a * b (wraps around on overflow). a and b are unchanged.
     // dest, tmp1 and tmp2 must be different from each other and from a and b (a == b is allowed).
     // tmp1, tmp2: variables that exist on the tape; their old values are discarded and both are 0 after the call.
-    void mul(int dest_var, int a, int b, int tmp1, int tmp2);
+    void mul(int dest, int a, int b, int tmp1, int tmp2);
 
     // dest = src. src is unchanged.
     // dest, src and tmp must all be different; tmp must exist on the tape (encoded in the input);
     // its old value is discarded, and it is 0 after the call.
-    void copy(int dest_var, int src_var, int tmp);
+    void copy(int dest, int src, int tmp);
 
     // value is fixed when the program is built; must be non-negative
-    void set(int target_var, int value);
+    void set(int target, int value);
 
     // if (var != 0) {
-    void if_start(int target_var);
+    void if_start(int target);
 
     // }
     void if_end();
@@ -72,23 +72,28 @@ public:
     // if (var != 0) { ... } else { ... }
     // flag must differ from var, must exist on the tape and must not be changed inside either branch.
     // After if_end() it is 1 if the else branch ran, otherwise 0.
-    void if_else_start(int target_var, int flag_var);
+    void if_else_start(int target, int flag);
 
     // } else {   (pass the same flag as in if_else_start)
-    void else_start(int flag_var);
+    void else_start(int flag);
 
     // dest = (a > b) ? 1 : 0. a and b are unchanged (a == b is allowed).
     // dest, tmp1 and tmp2 must be different from each other and from a and b.
     // tmp1 and tmp2 are 0 after the call.
-    void greater(int dest_var, int a, int b, int tmp1, int tmp2);
+    void greater(int dest, int a, int b, int tmp1, int tmp2);
 
     // dest = (a == b) ? 1 : 0. a and b are unchanged (a == b is allowed).
     // dest and the temporaries must be different from each other and from a and b.
     // All temporaries are 0 after the call.
-    void equal(int dest_var, int a, int b, int tmp1, int tmp2, int tmp3);
+    void equal(int dest, int a, int b, int tmp1, int tmp2, int tmp3);
 
     // var = (var == 0) ? 1 : 0. tmp must be a different variable; it is 0 after the call.
-    void logical_not(int target_var, int tmp);
+    void logical_not(int target, int tmp);
+
+    // quot = a / b, rem = a % b. If b == 0: quot = 0, rem = a.
+    // a and b are unchanged (a == b is allowed). All other arguments must be different
+    // from each other and from a and b. Temporaries are 0 after the call.
+    void divide(int quot, int rem, int a, int b, int tmp1, int tmp2, int tmp3);
 
     // Appends the halt state and returns the finished program.
     Program build();
