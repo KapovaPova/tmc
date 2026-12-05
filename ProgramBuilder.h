@@ -82,6 +82,11 @@ public:
     // tmp1 and tmp2 are 0 after the call.
     void greater(int dest_var, int a, int b, int tmp1, int tmp2);
 
+    // dest = (a == b) ? 1 : 0. a and b are unchanged (a == b is allowed).
+    // dest and the temporaries must be different from each other and from a and b.
+    // All temporaries are 0 after the call.
+    void equal(int dest_var, int a, int b, int tmp1, int tmp2, int tmp3);
+
     // Appends the halt state and returns the finished program.
     Program build();
 };

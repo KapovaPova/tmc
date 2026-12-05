@@ -222,6 +222,24 @@ void ProgramBuilder::greater(int dest_var, int a, int b, int tmp1, int tmp2) {
     if_end();
 }
 
+void ProgramBuilder::equal(int dest_var, int a, int b, int tmp1, int tmp2, int tmp3) {
+    if (tmp3 == dest_var || tmp3 == a || tmp3 == b || tmp3 == tmp1 || tmp3 == tmp2)
+        throw std::invalid_argument("equal(): tmp3 must be different from all other variables");
+    greater(dest_var, a, b, tmp1, tmp2); // dest = (a > b)
+    greater(tmp3, b, a, tmp1, tmp2); // tmp3 = (a < b)
+    if_start(tmp3);
+    set(dest_var, 1); // dest = (a != b)
+    clear(tmp3);
+    if_end();
+    // invert dest
+    if_else_start(dest_var, tmp1);
+    clear(dest_var);
+    else_start(tmp1);
+    set(dest_var, 1);
+    if_end();
+    clear(tmp1);
+}
+
 Program ProgramBuilder::build() {
     if (!loops.empty()) throw std::logic_error("build() with unclosed while_start() or if_start()");
     // Final state: halts the machine whatever is under the head.

@@ -8,7 +8,7 @@
 
 Program generator() {
     ProgramBuilder builder;
-    int a = 0, b = 1, tmp = 2, tmp2 = 3, c = 4; // variable indices on the tape
+    int a = 0, b = 1, tmp = 2, tmp2 = 3, c = 4, tmp3 = 5; // variable indices on the tape
 
     builder.set(a, 10); // set:    a = 10
     builder.set(b, 3); //         b = 3
@@ -48,6 +48,9 @@ Program generator() {
     builder.clear(tmp); // the flag stays 1 after an else branch
 
     builder.greater(c, a, b, tmp, tmp2); // c = (a > b) -> c = 1
+
+    builder.equal(c, a, b, tmp, tmp2, tmp3); // c = (a == b) -> c = 0
+    builder.equal(c, a, a, tmp, tmp2, tmp3); // c = (a == a) -> c = 1
 
     return builder.build();
 }
