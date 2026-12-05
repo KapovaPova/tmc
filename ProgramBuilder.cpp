@@ -113,42 +113,42 @@ void ProgramBuilder::clear(int target_var) {
     while_end();
 }
 
-void ProgramBuilder::add(int dest_var, int src_var, int tmp_var) {
-    if (dest_var == src_var || dest_var == tmp_var || src_var == tmp_var)
+void ProgramBuilder::add(int dest_var, int src_var, int tmp) {
+    if (dest_var == src_var || dest_var == tmp || src_var == tmp)
         throw std::invalid_argument("add(): dest, src and tmp must be different variables");
 
-    clear(tmp_var); // tmp may hold garbage; make sure it starts at 0
+    clear(tmp); // tmp may hold garbage; make sure it starts at 0
 
     // Move src into dest and tmp at the same time (src becomes 0).
     while_start(src_var);
     minus(src_var);
     plus(dest_var);
-    plus(tmp_var);
+    plus(tmp);
     while_end();
 
     // Move tmp back into src (tmp becomes 0 again).
-    while_start(tmp_var);
-    minus(tmp_var);
+    while_start(tmp);
+    minus(tmp);
     plus(src_var);
     while_end();
 }
 
-void ProgramBuilder::sub(int dest_var, int src_var, int tmp_var) {
-    if (dest_var == src_var || dest_var == tmp_var || src_var == tmp_var)
+void ProgramBuilder::sub(int dest_var, int src_var, int tmp) {
+    if (dest_var == src_var || dest_var == tmp || src_var == tmp)
         throw std::invalid_argument("sub(): dest, src and tmp must be different variables");
 
-    clear(tmp_var); // tmp may hold garbage; make sure it starts at 0
+    clear(tmp); // tmp may hold garbage; make sure it starts at 0
 
     // Move src into dest and tmp at the same time (src becomes 0).
     while_start(src_var);
     minus(src_var);
     minus(dest_var);
-    plus(tmp_var);
+    plus(tmp);
     while_end();
 
     // Move tmp back into src (tmp becomes 0 again).
-    while_start(tmp_var);
-    minus(tmp_var);
+    while_start(tmp);
+    minus(tmp);
     plus(src_var);
     while_end();
 }
@@ -165,9 +165,9 @@ void ProgramBuilder::mul(int dest_var, int a, int b, int tmp1, int tmp2) {
     while_end();
 }
 
-void ProgramBuilder::copy(int dest_var, int src_var, int tmp_var) {
+void ProgramBuilder::copy(int dest_var, int src_var, int tmp) {
     clear(dest_var);
-    add(dest_var, src_var, tmp_var);
+    add(dest_var, src_var, tmp);
 }
 
 void ProgramBuilder::set(int target_var, int value) {
@@ -238,6 +238,15 @@ void ProgramBuilder::equal(int dest_var, int a, int b, int tmp1, int tmp2, int t
     set(dest_var, 1);
     if_end();
     clear(tmp1);
+}
+
+void ProgramBuilder::logical_not(int target_var, int tmp) {
+    if_else_start(target_var, tmp);
+    clear(target_var);
+    else_start(tmp);
+    set(target_var, 1);
+    if_end();
+    clear(tmp);
 }
 
 Program ProgramBuilder::build() {

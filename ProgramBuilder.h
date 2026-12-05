@@ -43,12 +43,12 @@ public:
     // dest += src (wraps around on overflow). src is unchanged.
     // dest, src and tmp must all be different; tmp must exist on the tape (encoded in the input);
     // its old value is discarded, and it is 0 after the call.
-    void add(int dest, int src_var, int tmp_var);
+    void add(int dest, int src_var, int tmp);
 
     // dest -= src (wraps around to all ones on underflow). src is unchanged.
     // dest, src and tmp must all be different; tmp must exist on the tape (encoded in the input);
     // its old value is discarded, and it is 0 after the call.
-    void sub(int dest, int src_var, int tmp_var);
+    void sub(int dest, int src_var, int tmp);
 
     // dest = a * b (wraps around on overflow). a and b are unchanged.
     // dest, tmp1 and tmp2 must be different from each other and from a and b (a == b is allowed).
@@ -58,7 +58,7 @@ public:
     // dest = src. src is unchanged.
     // dest, src and tmp must all be different; tmp must exist on the tape (encoded in the input);
     // its old value is discarded, and it is 0 after the call.
-    void copy(int dest_var, int src_var, int tmp_var);
+    void copy(int dest_var, int src_var, int tmp);
 
     // value is fixed when the program is built; must be non-negative
     void set(int target_var, int value);
@@ -86,6 +86,9 @@ public:
     // dest and the temporaries must be different from each other and from a and b.
     // All temporaries are 0 after the call.
     void equal(int dest_var, int a, int b, int tmp1, int tmp2, int tmp3);
+
+    // var = (var == 0) ? 1 : 0. tmp must be a different variable; it is 0 after the call.
+    void logical_not(int target_var, int tmp);
 
     // Appends the halt state and returns the finished program.
     Program build();

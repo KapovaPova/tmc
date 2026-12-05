@@ -87,7 +87,7 @@ g++ -std=c++23 *.cpp -o main
 ./main
 ```
 
-The demo program in `generator.cpp` prints `32 0 0 0 1 0`.
+The demo program in `generator.cpp` prints `32 1 0 0 1 0`.
 
 ## Files
 

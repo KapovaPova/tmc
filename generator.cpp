@@ -52,5 +52,9 @@ Program generator() {
     builder.equal(c, a, b, tmp, tmp2, tmp3); // c = (a == b) -> c = 0
     builder.equal(c, a, a, tmp, tmp2, tmp3); // c = (a == a) -> c = 1
 
+    builder.logical_not(b, tmp); // b = !b          -> b = 1 (was 0)
+    builder.greater(c, b, a, tmp, tmp2); // c = (b > a) -> c = 0 (1 > 32)
+    builder.logical_not(c, tmp); // c = (a >= b)     -> c = 1
+
     return builder.build();
 }
