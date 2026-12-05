@@ -68,7 +68,7 @@ int main() {
 
 ## Build and run
 
-With CMake 4.4 or newer:
+With CMake 3.20 or newer:
 
 ```sh
 cmake -S . -B build
