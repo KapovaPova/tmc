@@ -32,13 +32,17 @@ A variable is referred to by its index on the tape, starting at 0.
 | `mul(dest, a, b, tmp1, tmp2)`        | `dest = a * b`                            |
 | `while_start(var)` ... `while_end()` | loop while `var != 0`                     |
 | `if_start(var)` ... `if_end()`       | run once if `var != 0`                    |
+| `greater(dest, a, b, tmp1, tmp2)`    | `dest = (a > b)`, 1 or 0                  |
+| `equal(dest, a, b, tmp1, tmp2, tmp3)` | `dest = (a == b)`, 1 or 0                |
+| `if_else_start(var, flag)` ... `else_start(flag)` ... `if_end()` | if / else on `var != 0` |
 | `build()`                            | add the halt state and return the program |
 
 ## Limitations
 
 - Arithmetic wraps around on overflow and underflow.
 - Temporary variables must exist on the tape. They are zero after the call.
-- `dest`, `src` and temporaries must be different variables. In `mul`, `a` and `b` may be the same.
+- `dest`, `src` and temporaries must be different variables. In `mul`, `greater` and `equal`, `a` and `b` may be the same.
+- After an `else` branch runs, `flag` stays 1. Do not change it inside either branch.
 - Every variable index used must exist on the tape; this is not checked.
 - `set` emits one increment per unit of `value`, so large values make large programs.
 
@@ -83,7 +87,7 @@ g++ -std=c++23 *.cpp -o main
 ./main
 ```
 
-The demo program in `generator.cpp` prints `31 0 0 0 3`.
+The demo program in `generator.cpp` prints `32 0 0 0 1 0`.
 
 ## Files
 
@@ -95,4 +99,3 @@ The demo program in `generator.cpp` prints `31 0 0 0 3`.
 | `generator.*`           | demo program                    |
 | `encode.*` / `decode.*` | numbers to tape and back        |
 | `main.cpp`              | entry point                     |
- 

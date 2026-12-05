@@ -13,7 +13,7 @@ int main() {
 
     run(program, tape);
 
-    // 31 0 0 0 3
+    // 32 0 0 0 1 0
     for (int value: decode(tape)) std::cout << value << ' ';
 
     return 0;
