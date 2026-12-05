@@ -29,7 +29,7 @@ void run(const Program &program, Tape &tape) {
         } else if (rule.move == Action::Right) {
             pos++;
             // Walked off the right edge: append a Blank cell so the head always has a cell.
-            if (pos == tape.size()) tape.push_back(Symbol::Blank);
+            if (pos == static_cast<int>(tape.size())) tape.push_back(Symbol::Blank);
         }
         // Action::Stay: the head does not move.
     }

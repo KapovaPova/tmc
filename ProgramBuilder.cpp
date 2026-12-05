@@ -232,13 +232,7 @@ void ProgramBuilder::equal(int dest, int a, int b, int tmp1, int tmp2, int tmp3)
     set(dest, 1); // dest = (a != b)
     clear(tmp3);
     if_end();
-    // invert dest
-    if_else_start(dest, tmp1);
-    clear(dest);
-    else_start(tmp1);
-    set(dest, 1);
-    if_end();
-    clear(tmp1);
+    logical_not(dest, tmp1); // dest = (a == b)
 }
 
 void ProgramBuilder::logical_not(int target, int tmp) {

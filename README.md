@@ -43,8 +43,8 @@ A variable is referred to by its index on the tape, starting at 0.
 
 - Arithmetic wraps around on overflow and underflow.
 - Temporary variables must exist on the tape. They are zero after the call.
-- `dest`, `src` and temporaries must be different variables. In `mul`, `greater` and `equal`, `a` and `b` may be the
-  same.
+- `dest`, `src` and temporaries must be different variables. In `mul`, `greater`, `equal` and `divide`, `a` and `b` may
+  be the same.
 - After an `else` branch runs, `flag` stays 1. Do not change it inside either branch.
 - Every variable index used must exist on the tape; this is not checked.
 - `set` emits one increment per unit of `value`, so large values make large programs.
@@ -90,7 +90,7 @@ g++ -std=c++23 *.cpp -o main
 ./main
 ```
 
-The demo program in `generator.cpp` prints `32 1 0 0 1 0`.
+The demo program in `generator.cpp` prints `32 5 0 0 6 0 2`.
 
 ## Files
 
