@@ -69,6 +69,14 @@ public:
     // }
     void if_end();
 
+    // if (var != 0) { ... } else { ... }
+    // flag must differ from var, must exist on the tape and must not be changed inside either branch.
+    // After if_end() it is 1 if the else branch ran, otherwise 0.
+    void if_else_start(int target_var, int flag_var);
+
+    // } else {   (pass the same flag as in if_else_start)
+    void else_start(int flag_var);
+
     // Appends the halt state and returns the finished program.
     Program build();
 };

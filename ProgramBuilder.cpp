@@ -193,6 +193,18 @@ void ProgramBuilder::if_end() {
     program[block.start + 1][static_cast<size_t>(Symbol::Blank)].next = program.size();
 }
 
+void ProgramBuilder::if_else_start(int target_var, int flag_var) {
+    if (target_var == flag_var) throw std::invalid_argument("if_else_start(): flag must be a different variable");
+    set(flag_var, 1);
+    if_start(target_var);
+    clear(flag_var); // the then-branch runs, so skip the else-branch
+}
+
+void ProgramBuilder::else_start(int flag_var) {
+    if_end();
+    if_start(flag_var);
+}
+
 Program ProgramBuilder::build() {
     if (!loops.empty()) throw std::logic_error("build() with unclosed while_start() or if_start()");
     // Final state: halts the machine whatever is under the head.

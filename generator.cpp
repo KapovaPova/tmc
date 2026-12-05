@@ -33,5 +33,19 @@ Program generator() {
     builder.plus(a);
     builder.if_end(); // }
 
+    builder.if_else_start(c, tmp); // if (c != 0) {      (c = 3)
+    builder.plus(a); //     a++;           -> a = 32
+    builder.else_start(tmp); // } else {
+    builder.plus(c); //     skipped
+    builder.if_end(); // }
+
+    builder.if_else_start(b, tmp); // if (b != 0) {      (b = 0)
+    builder.plus(a); //     skipped
+    builder.else_start(tmp); // } else {
+    builder.plus(c); //     c++;           -> c = 4
+    builder.if_end(); // }
+
+    builder.clear(tmp); // the flag stays 1 after an else branch
+
     return builder.build();
 }
