@@ -22,7 +22,7 @@ struct Rule {
     int next; // index of the next state; -1 = halt the machine
 };
 
-// Bookkeeping for an open while loop (used only while building the program).
+// Bookkeeping for an open while or if block
 struct Loop {
     int start; // index of the first state of the loop condition check
     int target_var; // variable that the loop condition tests

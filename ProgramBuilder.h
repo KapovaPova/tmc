@@ -13,7 +13,7 @@
 class ProgramBuilder {
     Program program; // program being built
     int current_var = 0; // variable the head is in at this point of the program
-    std::vector<Loop> loops; // stack of currently open while loops
+    std::vector<Loop> loops; // stack of currently open while and if blocks
 
     // Emits states that move the head to the given variable.
     void go_to(int target_var);
@@ -41,12 +41,12 @@ public:
     void clear(int target_var);
 
     // dest += src (wraps around on overflow). src is unchanged.
-    // tmp must be a separate variable that exists on the tape (encoded in the input);
+    // dest, src and tmp must all be different; tmp must exist on the tape (encoded in the input);
     // its old value is discarded, and it is 0 after the call.
     void add(int dest, int src_var, int tmp_var);
 
     // dest -= src (wraps around to all ones on underflow). src is unchanged.
-    // tmp must be a separate variable that exists on the tape (encoded in the input);
+    // dest, src and tmp must all be different; tmp must exist on the tape (encoded in the input);
     // its old value is discarded, and it is 0 after the call.
     void sub(int dest, int src_var, int tmp_var);
 
@@ -56,11 +56,11 @@ public:
     void mul(int dest_var, int a, int b, int tmp1, int tmp2);
 
     // dest = src. src is unchanged.
-    // tmp must be a separate variable that exists on the tape (encoded in the input);
-    // its old value is discarded and it is 0 after the call.
+    // dest, src and tmp must all be different; tmp must exist on the tape (encoded in the input);
+    // its old value is discarded, and it is 0 after the call.
     void copy(int dest_var, int src_var, int tmp_var);
 
-    // var = value (value is a compile-time constant)
+    // value is fixed when the program is built; must be non-negative
     void set(int target_var, int value);
 
     // if (var != 0) {
