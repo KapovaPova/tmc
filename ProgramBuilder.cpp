@@ -205,6 +205,23 @@ void ProgramBuilder::else_start(int flag_var) {
     if_start(flag_var);
 }
 
+void ProgramBuilder::greater(int dest_var, int a, int b, int tmp1, int tmp2) {
+    if (dest_var == tmp1 || dest_var == tmp2 || tmp1 == tmp2 ||
+        dest_var == a || dest_var == b || tmp1 == a || tmp1 == b || tmp2 == a || tmp2 == b)
+        throw std::invalid_argument("greater(): dest, tmp1 and tmp2 must be different from each other and from a and b");
+    copy(dest_var, a, tmp1);
+    copy(tmp2, b, tmp1);
+    while_start(tmp2);
+    if_start(dest_var); // do not go below 0
+    minus(dest_var);
+    if_end();
+    minus(tmp2);
+    while_end();
+    if_start(dest_var); // anything left means a > b
+    set(dest_var, 1);
+    if_end();
+}
+
 Program ProgramBuilder::build() {
     if (!loops.empty()) throw std::logic_error("build() with unclosed while_start() or if_start()");
     // Final state: halts the machine whatever is under the head.

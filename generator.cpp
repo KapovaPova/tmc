@@ -47,5 +47,7 @@ Program generator() {
 
     builder.clear(tmp); // the flag stays 1 after an else branch
 
+    builder.greater(c, a, b, tmp, tmp2); // c = (a > b) -> c = 1
+
     return builder.build();
 }

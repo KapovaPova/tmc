@@ -77,6 +77,11 @@ public:
     // } else {   (pass the same flag as in if_else_start)
     void else_start(int flag_var);
 
+    // dest = (a > b) ? 1 : 0. a and b are unchanged (a == b is allowed).
+    // dest, tmp1 and tmp2 must be different from each other and from a and b.
+    // tmp1 and tmp2 are 0 after the call.
+    void greater(int dest_var, int a, int b, int tmp1, int tmp2);
+
     // Appends the halt state and returns the finished program.
     Program build();
 };
