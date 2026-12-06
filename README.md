@@ -33,8 +33,14 @@ A variable is referred to by its index on the tape, starting at 0.
 | `while_start(var)` ... `while_end()`                             | loop while `var != 0`                     |
 | `if_start(var)` ... `if_end()`                                   | run once if `var != 0`                    |
 | `greater(dest, a, b, tmp1, tmp2)`                                | `dest = (a > b)`, 1 or 0                  |
+| `less(dest, a, b, tmp1, tmp2)`                                   | `dest = (a < b)`, 1 or 0                  |
+| `less_equal(dest, a, b, tmp1, tmp2)`                             | `dest = (a <= b)`, 1 or 0                 |
+| `greater_equal(dest, a, b, tmp1, tmp2)`                          | `dest = (a >= b)`, 1 or 0                 |
 | `equal(dest, a, b, tmp1, tmp2, tmp3)`                            | `dest = (a == b)`, 1 or 0                 |
 | `if_else_start(var, flag)` ... `else_start(flag)` ... `if_end()` | if / else on `var != 0`                   |
+| `not_equal(dest, a, b, tmp1, tmp2, tmp3)`                        | `dest = (a != b)`, 1 or 0                 |
+| `logical_and(dest, a, b)`                                        | `dest = (a && b)`, 1 or 0                 |
+| `logical_or(dest, a, b)`                                         | `dest = (a \|\| b)`, 1 or 0               |
 | `logical_not(var, tmp)`                                          | `var = !var`, 1 or 0                      |
 | `divide(quot, rem, a, b, tmp1, tmp2, tmp3)`                      | `quot = a / b`, `rem = a % b`             |
 | `build()`                                                        | add the halt state and return the program |
@@ -43,8 +49,10 @@ A variable is referred to by its index on the tape, starting at 0.
 
 - Arithmetic wraps around on overflow and underflow.
 - Temporary variables must exist on the tape. They are zero after the call.
-- `dest`, `src` and temporaries must be different variables. In `mul`, `greater`, `equal` and `divide`, `a` and `b` may
-  be the same.
+- `dest`, `src` and temporaries must be different variables. In `mul`, `greater`, `less`, `less_equal`,
+  `greater_equal`, `equal`, `not_equal`, `logical_and`, `logical_or` and `divide`, `a` and `b` may be the same.
+- `logical_and` and `logical_or` need no temporaries, but `dest` must differ from `a` and `b`.
+  Any non-zero value counts as true.
 - After an `else` branch runs, `flag` stays 1. Do not change it inside either branch.
 - Every variable index used must exist on the tape; this is not checked.
 - `set` emits one increment per unit of `value`, so large values make large programs.

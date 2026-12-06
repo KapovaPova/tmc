@@ -223,6 +223,23 @@ void ProgramBuilder::greater(int dest, int a, int b, int tmp1, int tmp2) {
     if_end();
 }
 
+void ProgramBuilder::less(int dest, int a, int b, int tmp1, int tmp2) {
+    // a < b is the same as b > a
+    greater(dest, b, a, tmp1, tmp2);
+}
+
+void ProgramBuilder::less_equal(int dest, int a, int b, int tmp1, int tmp2) {
+    // a <= b is the same as !(a > b)
+    greater(dest, a, b, tmp1, tmp2);
+    logical_not(dest, tmp1); // tmp1 is 0 after greater()
+}
+
+void ProgramBuilder::greater_equal(int dest, int a, int b, int tmp1, int tmp2) {
+    // a >= b is the same as !(a < b)
+    less(dest, a, b, tmp1, tmp2);
+    logical_not(dest, tmp1); // tmp1 is 0 after less()
+}
+
 void ProgramBuilder::equal(int dest, int a, int b, int tmp1, int tmp2, int tmp3) {
     if (tmp3 == dest || tmp3 == a || tmp3 == b || tmp3 == tmp1 || tmp3 == tmp2)
         throw std::invalid_argument("equal(): tmp3 must be different from all other variables");
@@ -233,6 +250,32 @@ void ProgramBuilder::equal(int dest, int a, int b, int tmp1, int tmp2, int tmp3)
     clear(tmp3);
     if_end();
     logical_not(dest, tmp1); // dest = (a == b)
+}
+
+void ProgramBuilder::not_equal(int dest, int a, int b, int tmp1, int tmp2, int tmp3) {
+    equal(dest, a, b, tmp1, tmp2, tmp3); // checks the arguments; temporaries are 0 afterward
+    logical_not(dest, tmp1);
+}
+
+void ProgramBuilder::logical_and(int dest, int a, int b) {
+    if (dest == a || dest == b) throw std::invalid_argument("logical_and(): dest must be different from a and b");
+    clear(dest);
+    if_start(a);
+    if_start(b);
+    set(dest, 1);
+    if_end();
+    if_end();
+}
+
+void ProgramBuilder::logical_or(int dest, int a, int b) {
+    if (dest == a || dest == b) throw std::invalid_argument("logical_or(): dest must be different from a and b");
+    clear(dest);
+    if_start(a);
+    set(dest, 1);
+    if_end();
+    if_start(b);
+    set(dest, 1);
+    if_end();
 }
 
 void ProgramBuilder::logical_not(int target, int tmp) {

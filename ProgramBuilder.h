@@ -82,10 +82,38 @@ public:
     // tmp1 and tmp2 are 0 after the call.
     void greater(int dest, int a, int b, int tmp1, int tmp2);
 
+    // dest = (a < b) ? 1 : 0. a and b are unchanged (a == b is allowed).
+    // dest, tmp1 and tmp2 must be different from each other and from a and b.
+    // tmp1 and tmp2 are 0 after the call.
+    void less(int dest, int a, int b, int tmp1, int tmp2);
+
+    // dest = (a <= b) ? 1 : 0. a and b are unchanged (a == b is allowed).
+    // dest, tmp1 and tmp2 must be different from each other and from a and b.
+    // tmp1 and tmp2 are 0 after the call.
+    void less_equal(int dest, int a, int b, int tmp1, int tmp2);
+
+    // dest = (a >= b) ? 1 : 0. a and b are unchanged (a == b is allowed).
+    // dest, tmp1 and tmp2 must be different from each other and from a and b.
+    // tmp1 and tmp2 are 0 after the call.
+    void greater_equal(int dest, int a, int b, int tmp1, int tmp2);
+
     // dest = (a == b) ? 1 : 0. a and b are unchanged (a == b is allowed).
     // dest and the temporaries must be different from each other and from a and b.
     // All temporaries are 0 after the call.
     void equal(int dest, int a, int b, int tmp1, int tmp2, int tmp3);
+
+    // dest = (a != b) ? 1 : 0. a and b are unchanged (a == b is allowed).
+    // dest and the temporaries must be different from each other and from a and b.
+    // All temporaries are 0 after the call.
+    void not_equal(int dest, int a, int b, int tmp1, int tmp2, int tmp3);
+
+    // dest = (a != 0 && b != 0) ? 1 : 0. a and b are unchanged (a == b is allowed).
+    // dest must be different from a and b. No temporaries are needed.
+    void logical_and(int dest, int a, int b);
+
+    // dest = (a != 0 || b != 0) ? 1 : 0. a and b are unchanged (a == b is allowed).
+    // dest must be different from a and b. No temporaries are needed.
+    void logical_or(int dest, int a, int b);
 
     // var = (var == 0) ? 1 : 0. tmp must be a different variable; it is 0 after the call.
     void logical_not(int target, int tmp);
