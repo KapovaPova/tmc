@@ -166,11 +166,14 @@ void ProgramBuilder::mul(int dest, int a, int b, int tmp1, int tmp2) {
 }
 
 void ProgramBuilder::copy(int dest, int src, int tmp) {
+    if (dest == src || dest == tmp || src == tmp)
+        throw std::invalid_argument("copy(): dest, src and tmp must be different variables");
     clear(dest);
     add(dest, src, tmp);
 }
 
 void ProgramBuilder::set(int target, int value) {
+    if (value < 0) throw std::invalid_argument("set(): value must be non-negative");
     clear(target);
     for (int i = 0; i < value; i++) plus(target);
 }
