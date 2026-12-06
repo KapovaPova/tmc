@@ -313,6 +313,74 @@ void ProgramBuilder::divide(int quot, int rem, int a, int b, int tmp1, int tmp2,
     if_end();
 }
 
+void ProgramBuilder::bit_not(int target) {
+    go_to(target);
+    int here = program.size();
+    // Go left to the separator, then step onto the first bit
+    // (the head may be anywhere inside the variable).
+    program.push_back(State{
+        Rule{Symbol::Blank, Action::Right, here + 1},
+        Rule{Symbol::Zero, Action::Left, here},
+        Rule{Symbol::One, Action::Left, here}
+    });
+    // One pass to the right: flip each bit. At the right separator step back
+    // onto the last bit, so the head ends inside the variable.
+    program.push_back(State{
+        Rule{Symbol::Blank, Action::Left, here + 2},
+        Rule{Symbol::One, Action::Right, here + 1}, // 0 -> 1
+        Rule{Symbol::Zero, Action::Right, here + 1} // 1 -> 0
+    });
+}
+
+void ProgramBuilder::shift_left(int target) {
+    go_to(target);
+    int here = program.size();
+    // Go right to the separator, then step back onto the last bit.
+    program.push_back(State{
+        Rule{Symbol::Blank, Action::Left, here + 1},
+        Rule{Symbol::Zero, Action::Right, here},
+        Rule{Symbol::One, Action::Right, here}
+    });
+    // One pass to the left. The state remembers the bit that came from the right
+    // neighbor: here + 1 = carry 0, here + 2 = carry 1. Each cell gets the carried
+    // bit, and its old value becomes the new carry. The lowest bit gets 0.
+    program.push_back(State{ // carry 0
+        Rule{Symbol::Blank, Action::Right, here + 3}, // left separator: step onto the first bit, done
+        Rule{Symbol::Zero, Action::Left, here + 1}, // old 0, write 0, carry 0
+        Rule{Symbol::Zero, Action::Left, here + 2} // old 1, write 0, carry 1
+    });
+    program.push_back(State{ // carry 1
+        Rule{Symbol::Blank, Action::Right, here + 3},
+        Rule{Symbol::One, Action::Left, here + 1}, // old 0, write 1, carry 0
+        Rule{Symbol::One, Action::Left, here + 2} // old 1, write 1, carry 1
+    });
+}
+
+void ProgramBuilder::shift_right(int target) {
+    go_to(target);
+    int here = program.size();
+    // Go left to the separator, then step onto the first bit
+    // (the head may be anywhere inside the variable).
+    program.push_back(State{
+        Rule{Symbol::Blank, Action::Right, here + 1},
+        Rule{Symbol::Zero, Action::Left, here},
+        Rule{Symbol::One, Action::Left, here}
+    });
+    // One pass to the right. The state remembers the bit that came from the left
+    // neighbour: here + 1 = carry 0, here + 2 = carry 1. Each cell gets the carried
+    // bit, and its old value becomes the new carry. The top bit gets 0.
+    program.push_back(State{ // carry 0
+        Rule{Symbol::Blank, Action::Left, here + 3}, // right separator: step back onto the last bit, done
+        Rule{Symbol::Zero, Action::Right, here + 1}, // old 0, write 0, carry 0
+        Rule{Symbol::Zero, Action::Right, here + 2} // old 1, write 0, carry 1
+    });
+    program.push_back(State{ // carry 1
+        Rule{Symbol::Blank, Action::Left, here + 3},
+        Rule{Symbol::One, Action::Right, here + 1}, // old 0, write 1, carry 0
+        Rule{Symbol::One, Action::Right, here + 2} // old 1, write 1, carry 1
+    });
+}
+
 Program ProgramBuilder::build() {
     if (!loops.empty()) throw std::logic_error("build() with unclosed while_start() or if_start()");
     // Final state: halts the machine whatever is under the head.

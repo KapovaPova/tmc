@@ -123,6 +123,18 @@ public:
     // from each other and from a and b. Temporaries are 0 after the call.
     void divide(int quot, int rem, int a, int b, int tmp1, int tmp2, int tmp3);
 
+    // var = ~var (flips every bit of the variable, within its fixed width).
+    // No temporaries are needed.
+    void bit_not(int target);
+
+    // var <<= 1 (the top bit is dropped, the lowest bit becomes 0).
+    // No temporaries are needed.
+    void shift_left(int target);
+
+    // var >>= 1 (the lowest bit is dropped, the top bit becomes 0).
+    // No temporaries are needed.
+    void shift_right(int target);
+
     // Appends the halt state and returns the finished program.
     Program build();
 };

@@ -43,6 +43,9 @@ A variable is referred to by its index on the tape, starting at 0.
 | `logical_or(dest, a, b)`                                         | `dest = (a \|\| b)`, 1 or 0               |
 | `logical_not(var, tmp)`                                          | `var = !var`, 1 or 0                      |
 | `divide(quot, rem, a, b, tmp1, tmp2, tmp3)`                      | `quot = a / b`, `rem = a % b`             |
+| `bit_not(var)`                                                   | `var = ~var`, flips every bit             |
+| `shift_left(var)`                                                | `var <<= 1`, top bit dropped              |
+| `shift_right(var)`                                               | `var >>= 1`, lowest bit dropped           |
 | `build()`                                                        | add the halt state and return the program |
 
 ## Limitations
